@@ -4,8 +4,8 @@ Second-screen companions for PC games in [DroidDeck](https://github.com/Droid-De
 
 | | Companion | Game | Download |
 | --- | --- | --- | --- |
-| <img src="screenshots/hollow-knight-ds/charms.jpg" width="360"> | **[Hollow Knight DS](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/hollow-knight-ds-v0.2.0)**<br>Live map, charms and inventory, with masks, soul and geo always in view. | Hollow Knight on Steam, 1.5.12620 | **[0.2.0](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/download/hollow-knight-ds-v0.2.0/hollow-knight-ds-0.2.0.ddcompanion)** |
-| <img src="screenshots/silksong-ds/tools.jpg" width="360"> | **[Silksong DS](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/silksong-ds-v0.2.0)**<br>Live map, tools and crests, tasks, inventory and journal, with health, silk and rosaries always in view. | Hollow Knight: Silksong on Steam, 1.1.33502 | **[0.2.0](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/download/silksong-ds-v0.2.0/silksong-ds-0.2.0.ddcompanion)** |
+| <img src="screenshots/hollow-knight-ds/charms.jpg" width="360"> | **[Hollow Knight - Companion](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/hollow-knight-companion-v0.2.1)**<br>Live map, charms and inventory, with masks, soul and geo always in view. | Hollow Knight on Steam, 1.5.12620 | **[0.2.1](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/download/hollow-knight-companion-v0.2.1/hollow-knight-companion-0.2.1.ddcompanion)** |
+| <img src="screenshots/silksong-ds/tools.jpg" width="360"> | **[Hollow Knight: Silksong - Companion](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/silksong-companion-v0.2.1)**<br>Live map, tools and crests, tasks, inventory and journal, with health, silk and rosaries always in view. | Hollow Knight: Silksong on Steam, 1.1.33502 | **[0.2.1](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/download/silksong-companion-v0.2.1/silksong-companion-0.2.1.ddcompanion)** |
 
 ## Install
 
@@ -17,13 +17,13 @@ Something wrong? [Open an issue](https://github.com/MrJPlayGround/DroidDeckCompa
 
 ## Screenshots
 
-**Hollow Knight DS**
+**Hollow Knight**
 
 | Map | Charms | Inventory |
 | --- | --- | --- |
 | ![The live map on an AYN Thor](screenshots/hollow-knight-ds/map.png) | ![The charms tab](screenshots/hollow-knight-ds/charms.jpg) | ![The inventory tab](screenshots/hollow-knight-ds/inventory.jpg) |
 
-**Silksong DS** (tools, tasks and inventory show an early-game sample, to avoid spoilers)
+**Hollow Knight: Silksong** (tools, tasks and inventory show an early-game sample, to avoid spoilers)
 
 | Map | Tools | Tasks | Inventory |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ Something wrong? [Open an issue](https://github.com/MrJPlayGround/DroidDeckCompa
 
 ## Credits
 
-- Hollow Knight DS uses map code adapted from [HK: Dual Souls](https://github.com/igawa6/dualsouls) by igawa6 (MIT).
-- Silksong DS learned how to show the game's screens on a second display from [SilksongAndroid](https://github.com/jakobkhansen/SilksongAndroid) by its contributors (MIT).
+- Hollow Knight - Companion uses map code adapted from [HK: Dual Souls](https://github.com/igawa6/dualsouls) by igawa6 (MIT).
+- Hollow Knight: Silksong - Companion learned how to show the game's screens on a second display from [SilksongAndroid](https://github.com/jakobkhansen/SilksongAndroid) by its contributors (MIT).
 
 The code is on the [`source` branch](https://github.com/MrJPlayGround/DroidDeckCompanions/tree/source). Contains no game files. Not affiliated with DroidDeck or the games' makers.

@@ -14,6 +14,10 @@ The live map, your charms and your inventory on the bottom screen, with masks, s
 | --- | --- | --- |
 | ![The live map on an AYN Thor](companions/hollow-knight-ds/screenshots/map.png) | ![The charms tab](companions/hollow-knight-ds/screenshots/charms.jpg) | ![The inventory tab](companions/hollow-knight-ds/screenshots/inventory.jpg) |
 
+### In progress: Silksong DS
+
+The live map for Hollow Knight: Silksong. Not released yet: the map works, and tools, crests, tasks, health and silk are still to come. [Source](companions/silksong-ds)
+
 ## Install
 
 1. Download the `.ddcompanion` file from [Releases](https://github.com/MrJPlayGround/DroidDeckCompanions/releases).

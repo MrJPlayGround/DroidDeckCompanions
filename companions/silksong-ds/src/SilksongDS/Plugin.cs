@@ -10,7 +10,7 @@ namespace SilksongDS
     [BepInPlugin("silksong-ds", "Hollow Knight: Silksong - Companion", Version)]
     public sealed class Plugin : BaseUnityPlugin
     {
-        public const string Version = "0.3.0";
+        public const string Version = "0.1.0";
         internal static ManualLogSource Log;
 
         void Awake()

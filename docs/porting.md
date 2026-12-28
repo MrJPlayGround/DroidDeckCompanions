@@ -34,4 +34,4 @@ Start from [DroidDeck-Companion-Template](https://github.com/Droid-Deck/DroidDec
 3. Test with a new save and with everything unlocked.
 4. The game starts normally without DroidDeck.
 5. Try it on the handheld.
-6. Raise `version` in `companion.json` and in the mod, pack it, and add the companion to the README.
+6. Release it with the steps in the [README](../README.md#release).

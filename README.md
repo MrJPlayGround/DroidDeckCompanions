@@ -6,8 +6,8 @@ Second-screen companions for PC games running in DroidDeck on dual-screen handhe
 
 | | Companion | Game | Download |
 | --- | --- | --- | --- |
-| <img src="companions/hollow-knight-ds/screenshots/charms.jpg" width="360"> | **[Hollow Knight DS](companions/hollow-knight-ds/package/README.md)**<br>Live map, charms and inventory, with masks, soul and geo always in view. | Hollow Knight on Steam, 1.5.12620 | **[0.2.0](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/download/hollow-knight-ds-v0.2.0/hollow-knight-ds-0.2.0.ddcompanion)**<br>[Release notes](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/hollow-knight-ds-v0.2.0) |
-| <img src="companions/silksong-ds/screenshots/tools.jpg" width="360"> | **[Silksong DS](companions/silksong-ds/package/README.md)**<br>Live map, tools and crests, tasks, inventory and journal, with health, silk and rosaries always in view. | Hollow Knight: Silksong on Steam, 1.1.33502 | **[0.2.0](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/download/silksong-ds-v0.2.0/silksong-ds-0.2.0.ddcompanion)**<br>[Release notes](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/silksong-ds-v0.2.0) |
+| <img src="screenshots/hollow-knight-ds/charms.jpg" width="360"> | **[Hollow Knight DS](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/hollow-knight-ds-v0.2.0)**<br>Live map, charms and inventory, with masks, soul and geo always in view. | Hollow Knight on Steam, 1.5.12620 | **[0.2.0](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/download/hollow-knight-ds-v0.2.0/hollow-knight-ds-0.2.0.ddcompanion)**<br>[Release notes](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/hollow-knight-ds-v0.2.0) |
+| <img src="screenshots/silksong-ds/tools.jpg" width="360"> | **[Silksong DS](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/silksong-ds-v0.2.0)**<br>Live map, tools and crests, tasks, inventory and journal, with health, silk and rosaries always in view. | Hollow Knight: Silksong on Steam, 1.1.33502 | **[0.2.0](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/download/silksong-ds-v0.2.0/silksong-ds-0.2.0.ddcompanion)**<br>[Release notes](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/silksong-ds-v0.2.0) |
 
 Everything on the second screen is drawn by your own copy of the game.
 
@@ -15,13 +15,13 @@ Everything on the second screen is drawn by your own copy of the game.
 
 | Map | Charms | Inventory |
 | --- | --- | --- |
-| ![The live map on an AYN Thor](companions/hollow-knight-ds/screenshots/map.png) | ![The charms tab](companions/hollow-knight-ds/screenshots/charms.jpg) | ![The inventory tab](companions/hollow-knight-ds/screenshots/inventory.jpg) |
+| ![The live map on an AYN Thor](screenshots/hollow-knight-ds/map.png) | ![The charms tab](screenshots/hollow-knight-ds/charms.jpg) | ![The inventory tab](screenshots/hollow-knight-ds/inventory.jpg) |
 
 ### Silksong DS
 
 | Map | Tools | Tasks | Inventory |
 | --- | --- | --- | --- |
-| ![The live map](companions/silksong-ds/screenshots/map.jpg) | ![The tools tab](companions/silksong-ds/screenshots/tools.jpg) | ![The tasks tab](companions/silksong-ds/screenshots/tasks.jpg) | ![The inventory tab](companions/silksong-ds/screenshots/inventory.jpg) |
+| ![The live map](screenshots/silksong-ds/map.jpg) | ![The tools tab](screenshots/silksong-ds/tools.jpg) | ![The tasks tab](screenshots/silksong-ds/tasks.jpg) | ![The inventory tab](screenshots/silksong-ds/inventory.jpg) |
 
 The tools, tasks and inventory pictures show a small early-game sample, to keep them free of spoilers.
 
@@ -33,21 +33,9 @@ The tools, tasks and inventory pictures show a small early-game sample, to keep 
 
 Something wrong? [Open an issue](https://github.com/MrJPlayGround/DroidDeckCompanions/issues) with your device, the game version, and `BepInEx/LogOutput.log` from the game folder.
 
-## Repository layout
+## Credits
 
-- `companions/<id>/package/`: what goes in the `.ddcompanion` file: `companion.json`, the page and the mod
-- `companions/<id>/src/`: the mod's source
-- `companions/<id>/dev/`: tools for testing that game on a PC
-- `tools/bridge.js`: stands in for DroidDeck on a PC
-- `tools/pack.sh`: makes the `.ddcompanion` file
-- [docs/porting.md](docs/porting.md): how to add the next game
+- Hollow Knight DS uses map code adapted from [HK: Dual Souls](https://github.com/igawa6/dualsouls) by igawa6 (MIT).
+- Silksong DS learned how to show the game's screens on a second display from [SilksongAndroid](https://github.com/jakobkhansen/SilksongAndroid) by its contributors (MIT).
 
-## Build
-
-On Windows with Git Bash and Node. The steps are the same for each game:
-
-1. Make a separate copy of your game to build and test with: for Hollow Knight, `companions/hollow-knight-ds/dev/new-test-copy.ps1` does it. For Silksong, copy the game folder, add BepInEx, and run `companions/silksong-ds/dev/isolate-test-copy.ps1` on the copy. Turn off Steam Cloud for the game first: Steam syncs your real saves when a copy runs too. Set `HKDS_TEST_COPY` or `SKDS_TEST_COPY` to its folder.
-2. `companions/<id>/build.ps1` compiles the mod.
-3. `bash tools/pack.sh <id>` writes the package to `dist/`.
-
-This repository contains no game files. Not affiliated with DroidDeck or the games' makers.
+The code and build steps are on the [`source` branch](https://github.com/MrJPlayGround/DroidDeckCompanions/tree/source). This repository contains no game files. Not affiliated with DroidDeck or the games' makers.

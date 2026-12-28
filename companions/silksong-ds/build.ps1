@@ -9,7 +9,7 @@ $game_dll = "$managed\Assembly-CSharp.dll"
 $refs = @("$Game\BepInEx\core\BepInEx.dll", $game_dll) + (
     'mscorlib', 'netstandard', 'System', 'System.Core', 'PlayMaker', 'Assembly-CSharp-firstpass', 'TeamCherry.Localization', 'TeamCherry.SharedUtils',
     'TeamCherry.TK2D', 'UnityEngine', 'UnityEngine.CoreModule', 'UnityEngine.ImageConversionModule', 'UnityEngine.Physics2DModule', 'UnityEngine.AudioModule',
-    'UnityEngine.ScreenCaptureModule', 'UnityEngine.UI', 'UnityEngine.UIModule' | ForEach-Object { "$managed\$_.dll" })
+    'UnityEngine.ScreenCaptureModule', 'UnityEngine.UI', 'UnityEngine.UIModule', 'Newtonsoft.Json' | ForEach-Object { "$managed\$_.dll" })
 function Compile($out, $sources) {
     New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
     & $csc /nologo /noconfig /nostdlib /target:library /optimize+ /warn:3 "/out:$out" ($refs | ForEach-Object { "/r:$_" }) $sources

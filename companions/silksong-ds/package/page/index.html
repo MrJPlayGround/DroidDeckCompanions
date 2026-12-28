@@ -8,6 +8,11 @@
   <script src="/droiddeck/bridge.js"></script>
 </head>
 <body>
+  <header id="hud" hidden>
+    <div id="masks"></div>
+    <div id="silk"></div>
+    <div id="purse"><img alt=""><b></b><img alt=""><b></b></div>
+  </header>
   <main>
     <section id="map-tab">
       <div id="view" hidden>
@@ -15,12 +20,22 @@
       </div>
       <button id="reset" hidden>Whole area</button>
     </section>
+    <section id="tools-tab" class="pane" hidden>
+      <div id="worn"><div id="crest"></div><div id="extra"></div></div>
+      <div class="column"><div class="detail"></div><div class="list"></div></div>
+    </section>
+    <section id="tasks-tab" class="pane" hidden><div class="list"></div><div class="detail"></div></section>
+    <section id="inv-tab" class="pane" hidden><div class="list"></div><div class="detail"></div></section>
+    <section id="journal-tab" class="pane" hidden><div class="list"></div><div class="detail"></div></section>
     <div id="note">
       <svg viewBox="0 0 240 24" aria-hidden="true"><path d="M0 12H92M148 12H240M92 12q14-1 20-9 1 8 8 9-7 1-8 9-6-8-20-9ZM148 12q-14-1-20-9-1 8-8 9 7 1 8 9 6-8 20-9Z"/></svg>
       <h1 id="title"></h1>
       <p id="text"></p>
     </div>
   </main>
+  <nav id="tabs" hidden>
+    <button data-tab="map">Map</button><button data-tab="tools">Tools</button><button data-tab="tasks">Tasks</button><button data-tab="inv">Inventory</button><button data-tab="journal" hidden>Journal</button>
+  </nav>
   <script src="app.js"></script>
 </body>
 </html>

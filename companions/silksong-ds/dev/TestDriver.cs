@@ -131,6 +131,64 @@ public sealed class TestDriver : BaseUnityPlugin
                 gm.BeginSceneTransition(new GameManager.SceneLoadInfo { SceneName = a[1], EntryGateName = a[2], EntryDelay = 0f, WaitForSceneTransitionCameraFade = true,
                     Visualization = GameManager.SceneLoadVisualizations.Default, PreventCameraFadeOut = false, AlwaysUnloadUnusedAssets = false });
             else if (a[0] == "shot") ScreenCapture.CaptureScreenshot(Path.Combine(Paths.GameRootPath, a[1]));
+            else if (a[0] == "clips")   // the animations of the health masks
+            {
+                foreach (var an in Resources.FindObjectsOfTypeAll<tk2dSpriteAnimator>())
+                    if (an.name == "Health 1" && an.Library != null) { string s = ""; foreach (var c in an.Library.clips) if (c != null && !string.IsNullOrEmpty(c.name)) s += c.name + "|"; log.LogInfo("clips: " + s); break; }
+            }
+            else if (a[0] == "int") typeof(PlayerData).GetField(a[1]).SetValue(pd, int.Parse(a[2]));
+            else if (a[0] == "tools") { ToolItemManager.UnlockAllTools(); ToolItemManager.UnlockAllCrests(); }
+            else if (a[0] == "crest") { ToolItemManager.SetEquippedCrest(a[1]); ToolItemManager.SendEquippedChangedEvent(true); }
+            else if (a[0] == "equip")   // fills every slot of the current crest with a tool of its colour
+            {
+                var crest = ToolItemManager.GetCrestByName(pd.CurrentCrestID); var used = new HashSet<string>(); var names = new List<string>();
+                foreach (var slot in crest.Slots)
+                {
+                    string pick = "";
+                    foreach (var t in ToolItemManager.GetAllTools()) if (pick == "" && t && t.Type == slot.Type && t.IsUnlockedNotHidden && used.Add(t.name)) pick = t.name;
+                    names.Add(pick);
+                }
+                ToolItemManager.SetEquippedTools(pd.CurrentCrestID, names); ToolItemManager.SendEquippedChangedEvent(true);
+            }
+            else if (a[0] == "items")   // some of everything the inventory can hold
+                foreach (var it in ManagerSingleton<CollectableItemManager>.Instance.GetAllCollectables()) { var data = pd.Collectables.GetData(it.name); data.Amount = 3; pd.Collectables.SetData(it.name, data); }
+            else if (a[0] == "quests")
+            {
+                int i = 0;
+                foreach (var q in QuestManager.GetAllQuests()) { var f = q as FullQuestBase; if (!f) continue; var c = pd.QuestCompletionData.GetData(q.name); c.IsAccepted = true; c.IsCompleted = i++ % 4 == 3; pd.QuestCompletionData.SetData(q.name, c); }
+                QuestManager.IncrementVersion();
+            }
+            else if (a[0] == "kills") foreach (var r in EnemyJournalManager.GetAllEnemies()) pd.EnemyJournalKillData.RecordKillData(r.name, new EnemyJournalKillData.KillData { Kills = int.Parse(a[1]), HasBeenSeen = true });
+            else if (a[0] == "own")   // what the game's own screens would list, to hold against the page
+            {
+                int q = 0, visible = 0; foreach (var x in QuestManager.GetAcceptedQuests()) { q++; if (!x.IsHidden) visible++; }
+                int tools = 0; foreach (var x in ToolItemManager.GetUnlockedTools()) tools++;
+                log.LogInfo("own: tools=" + tools + " quests=" + q + "/" + visible + " items=" + CollectableItemManager.GetCollectedItems().Count + " killed=" + EnemyJournalManager.GetKilledEnemies().Count + " required=" + EnemyJournalManager.GetRequiredEnemies().Count);
+            }
+            else if (a[0] == "cost")   // how long one look at each tab takes; the mod takes one look per quarter second
+            {
+                Type kind = null; foreach (var asm in AppDomain.CurrentDomain.GetAssemblies()) kind = kind ?? asm.GetType("SilksongDS.Companion");
+                object panes = kind.GetField("panes", Any).GetValue(Resources.FindObjectsOfTypeAll(kind)[0]);
+                string s = "";
+                foreach (string name in new[] { "Hud", "Tools", "Tasks", "Inventory", "JournalOpen", "Journal", "Kills" })
+                {
+                    var me = panes.GetType().GetMethod(name, Any); var args = new object[me.GetParameters().Length];
+                    if (args.Length > 0) args[0] = pd; if (args.Length > 1) args[1] = false;
+                    me.Invoke(panes, args);
+                    double worst = 0, sum = 0;
+                    for (int i = 0; i < 60; i++) { var w = System.Diagnostics.Stopwatch.StartNew(); me.Invoke(panes, args); double ms = w.Elapsed.TotalMilliseconds; sum += ms; worst = Math.Max(worst, ms); }
+                    s += " " + name + "=" + (sum / 60).ToString("0.00") + "/" + worst.ToString("0.0");
+                }
+                log.LogInfo("cost ms average/worst:" + s);
+            }
+            else if (a[0] == "newinv")   // what the game's own inventory looks like inside, which the mod must leave alone
+            {
+                var b = new System.Text.StringBuilder();
+                foreach (var l in Resources.FindObjectsOfTypeAll<InventoryPaneList>()) if (l.gameObject.scene.IsValid())
+                    foreach (var t in l.GetComponentsInChildren<Transform>(true)) b.AppendLine(t.name + " " + t.gameObject.activeSelf + " " + t.localScale + " " + t.GetComponents<Component>().Length);
+                File.WriteAllText(Path.Combine(Paths.GameRootPath, a[1]), b.ToString());
+            }
+            else if (a[0] == "save") { string file = Path.Combine(Paths.GameRootPath, a[1]); File.WriteAllText(file, SaveDataUtility.SerializeSaveData(pd)); }   // the whole player data, to compare
             else if (a[0] == "quit") Application.Quit();
         }
     }

@@ -16,7 +16,7 @@ The live map, your charms and your inventory on the bottom screen, with masks, s
 
 ### In progress: Silksong DS
 
-The live map for Hollow Knight: Silksong. Not released yet: the map works, and tools, crests, tasks, health and silk are still to come. [Source](companions/silksong-ds)
+A live map and more for Hollow Knight: Silksong. With health and silk, tools and crests, tasks, inventory and journal. Tested on a PC, not yet played through on a handheld, so there is no release yet. [Source](companions/silksong-ds)
 
 ## Install
 

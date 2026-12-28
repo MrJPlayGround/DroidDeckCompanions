@@ -2,9 +2,9 @@
   "format": 1,
   "id": "silksong-ds",
   "name": "Silksong DS",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "MrJPlayGround",
-  "description": "A live map of the area you are in, drawn by your own copy of the game.",
+  "description": "A live map, health and silk, tools and crests, tasks, inventory and journal on the second screen, drawn from your own copy of the game.",
   "games": [
     {
       "steam": 1030300

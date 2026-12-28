@@ -10,7 +10,7 @@ namespace SilksongDS
     [BepInPlugin("silksong-ds", "Silksong DS", Version)]
     public sealed class Plugin : BaseUnityPlugin
     {
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.0";
         internal static ManualLogSource Log;
 
         void Awake()
@@ -40,11 +40,15 @@ namespace SilksongDS
         Link link;
         Studio studio;
         MapView view;
+        Icons icons;
+        Panes panes;
         int session, revision, stamp, picture, renderAt;
         bool haveStamp, havePicture, compassOwned;
-        string room, anchor, area = "", sentState, sentCompass;
+        string room, anchor, area = "", sentState, sentCompass, sentHud, sentTools, sentTasks, sentInventory, sentKills;
         MapZone shown;
-        float nextCheck, nextCompass, retryAt;
+        float nextCheck, nextCompass, retryAt, nextHud, nextPane, paneRetry;
+        int turn;
+        bool journalAgain;
         volatile int encoded;      // the newest revision whose image has gone out
 
         internal void Begin(Link l) { link = l; }
@@ -55,12 +59,16 @@ namespace SilksongDS
             if (session != link.Session)
             {
                 session = link.Session;
-                sentState = sentCompass = null; haveStamp = havePicture = false;
+                sentState = sentCompass = sentHud = sentTools = sentTasks = sentInventory = sentKills = null; journalAgain = true; haveStamp = havePicture = false;
                 if (studio == null)
                 {
+                    Action<string> log = delegate(string s) { Plugin.Log.LogInfo(s); };
                     studio = new Studio(transform);
-                    view = new MapView(studio, delegate(string s) { Plugin.Log.LogInfo(s); });
+                    view = new MapView(studio, log);
+                    icons = new Icons(studio, log);
+                    panes = new Panes(icons, new Widgets(icons, transform));
                 }
+                icons.NewConnection();
                 link.Send("{\"t\":\"hello\",\"v\":1,\"mod\":\"" + Plugin.Version + "\"}");
             }
             try { Tick(); }
@@ -84,6 +92,10 @@ namespace SilksongDS
                 State("menu", "");
                 return;
             }
+            // On its own, so that trouble with one tab never costs the map.
+            if (Time.unscaledTime >= paneRetry)
+                try { PaneTick(PlayerData.instance); }
+                catch (Exception e) { paneRetry = Time.unscaledTime + 10f; Plugin.Log.LogError(e); }
             if (renderAt > 0)
             {
                 if (Time.frameCount >= renderAt) { renderAt = 0; Render(); }
@@ -119,6 +131,36 @@ namespace SilksongDS
                 string line = view.Compass(out x, out y) ? "{\"t\":\"pos\",\"on\":true,\"x\":" + Link.Num(x) + ",\"y\":" + Link.Num(y) + "}" : "{\"t\":\"pos\",\"on\":false}";
                 if (line != sentCompass) { sentCompass = line; link.Send(line); }
             }
+        }
+
+        // The HUD ten times a second; the tabs take turns, so each is looked at about once a second.
+        void PaneTick(PlayerData pd)
+        {
+            icons.Work(link);
+            if (Time.unscaledTime >= nextHud)
+            {
+                nextHud = Time.unscaledTime + 0.1f;
+                Changed(panes.Hud(pd), ref sentHud);
+            }
+            if (Time.unscaledTime < nextPane) return;
+            nextPane = Time.unscaledTime + 0.25f;
+            turn = (turn + 1) % 4;   // moved on first, so a tab that fails does not hold up the others
+            if (turn == 0) Changed(panes.Tools(pd), ref sentTools);
+            else if (turn == 1) Changed(panes.Tasks(), ref sentTasks);
+            else if (turn == 2) Changed(panes.Inventory(pd), ref sentInventory);
+            else if (panes.JournalOpen())
+            {
+                string texts = panes.Journal(pd, journalAgain);
+                if (texts != null) { journalAgain = false; sentKills = null; link.Send(texts); }
+                Changed(panes.Kills(), ref sentKills);
+            }
+        }
+
+        void Changed(string line, ref string sent)
+        {
+            if (line == sent) return;
+            sent = line;
+            link.Send(line);
         }
 
         void Open(MapZone zone, bool rooms)

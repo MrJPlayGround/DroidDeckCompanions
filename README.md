@@ -2,11 +2,27 @@
 
 Second-screen companions for PC games running in DroidDeck on dual-screen handhelds. Each one works with your own copy of the game.
 
-| Companion | Game | Version | Shows |
-| --- | --- | --- | --- |
-| [Hollow Knight DS](companions/hollow-knight-ds/package/README.md) | Hollow Knight (Steam, 1.5.12620) | 0.2.0 | Live map, charms, inventory, masks, soul and geo |
+## Companions
 
-## Layout
+### Hollow Knight DS
+
+The live map, your charms and your inventory on the bottom screen, with masks, soul and geo always in view. Everything is drawn by your own copy of the game.
+
+**[Download 0.2.0](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/hollow-knight-ds-v0.2.0)** · [Details](companions/hollow-knight-ds/package/README.md) · Hollow Knight on Steam, version 1.5.12620 · tested on an AYN Thor Max
+
+| Map | Charms | Inventory |
+| --- | --- | --- |
+| ![The live map on an AYN Thor](companions/hollow-knight-ds/screenshots/map.png) | ![The charms tab](companions/hollow-knight-ds/screenshots/charms.jpg) | ![The inventory tab](companions/hollow-knight-ds/screenshots/inventory.jpg) |
+
+## Install
+
+1. Download the `.ddcompanion` file from [Releases](https://github.com/MrJPlayGround/DroidDeckCompanions/releases).
+2. Import it in DroidDeck.
+3. Start the game from DroidDeck and open the companion on the second screen.
+
+Something wrong? [Open an issue](https://github.com/MrJPlayGround/DroidDeckCompanions/issues) with your device, the game version, and `BepInEx/LogOutput.log` from the game folder.
+
+## Repository layout
 
 - `companions/<id>/package/`: what goes in the `.ddcompanion` file: `companion.json`, the page and the mod
 - `companions/<id>/src/`: the mod's source

@@ -18,8 +18,10 @@ You need Windows, Git Bash and Node.
 
 ## Release
 
+Companions are called "Game - Companion - version". The `-ds` in the two folder names is their id in DroidDeck: changing it would make an update install as a second companion.
+
 1. Raise `version` in `companion.json` and in the mod, build, pack, and push this branch.
-2. `gh release create <id>-v<version> dist/<id>-<version>.ddcompanion --target source --title "<Name> <version>" --notes-file <notes>`
+2. `gh release create <game>-companion-v<version> dist/<game>-companion-<version>.ddcompanion --target source --title "<Game> - Companion - <version>" --notes-file <notes>`
 3. On `main`, update the version, game version and links in the README table. Screenshots go in `screenshots/<id>/`.
 
 `main` holds only the front page, so never merge the two branches.

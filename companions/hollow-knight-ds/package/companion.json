@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "hollow-knight-ds",
-  "name": "Hollow Knight DS",
-  "version": "0.2.0",
+  "name": "Hollow Knight - Companion",
+  "version": "0.2.1",
   "author": "MrJPlayGround",
   "description": "A live map of the area you are in, your charms and inventory with their descriptions, and masks, soul and geo, all drawn from your own copy of the game.",
   "games": [{ "steam": 367520 }],

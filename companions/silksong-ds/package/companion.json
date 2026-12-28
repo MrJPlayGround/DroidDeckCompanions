@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "silksong-ds",
-  "name": "Silksong DS",
-  "version": "0.2.0",
+  "name": "Hollow Knight: Silksong - Companion",
+  "version": "0.2.1",
   "author": "MrJPlayGround",
   "description": "A live map, health and silk, tools and crests, tasks, inventory and journal on the second screen, drawn from your own copy of the game.",
   "games": [

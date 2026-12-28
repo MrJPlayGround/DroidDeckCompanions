@@ -1,4 +1,4 @@
-# Silksong DS
+# Hollow Knight: Silksong - Companion
 
 A bottom-screen companion for Hollow Knight: Silksong, for DroidDeck on dual-screen handhelds. Works with your own Steam copy.
 

@@ -5,7 +5,7 @@ Start from [DroidDeck-Companion-Template](https://github.com/Droid-Deck/DroidDec
 ## Before writing code
 
 1. Find out how the game can be modded. A Mono Unity game takes BepInEx 5 and a small C# plugin, as here. IL2CPP Unity and other engines need a different loader.
-2. Find where the game keeps what you want to show, and whether it already draws it. Hollow Knight DS renders the game's own map and icons, so nothing is redrawn by hand and no art is shipped.
+2. Find where the game keeps what you want to show, and whether it already draws it. The Hollow Knight companion renders the game's own map and icons, so nothing is redrawn by hand and no art is shipped.
 3. Make a separate copy of the game to test with, and send its saves somewhere else.
 
 ## Rules that held up

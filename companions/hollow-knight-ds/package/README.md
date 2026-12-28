@@ -1,4 +1,4 @@
-# Hollow Knight DS
+# Hollow Knight - Companion
 
 A bottom-screen companion for Hollow Knight, for DroidDeck on dual-screen handhelds. Works with your own Steam copy (1.5.12620).
 

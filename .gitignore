@@ -1,0 +1,9 @@
+# built mods and packages: releases carry these
+/dist/
+/companions/*/package/game/
+/companions/*/dev/out/
+# never commit game files or saves
+Assembly-CSharp*
+*.dat
+*.reg
+*.log

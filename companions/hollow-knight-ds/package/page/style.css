@@ -1,0 +1,68 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #e9edf2; user-select: none; -webkit-user-select: none; touch-action: none; }
+body { display: flex; flex-direction: column; font-family: "Trajan Pro", "Noto Serif", Georgia, serif; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+#hud { flex: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; }
+#soul { position: relative; flex: none; width: 28px; height: 28px; overflow: hidden; border: 1.5px solid #aeb8c4; border-radius: 50%; background: #11161d; }
+#soul i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: #eef3f8; transition: height 160ms ease-out; }
+#spare { display: flex; gap: 4px; }
+#spare span { position: relative; width: 13px; height: 13px; overflow: hidden; border: 1px solid #8b96a4; border-radius: 50%; }
+#spare i { position: absolute; left: 0; right: 0; bottom: 0; background: #eef3f8; }
+#masks { flex: 1; display: flex; flex-wrap: nowrap; gap: 3px; min-width: 0; overflow: hidden; }
+#masks img { height: 27px; width: 22px; object-fit: contain; flex: 0 1 auto; min-width: 0; }
+#geo { flex: none; display: flex; align-items: center; gap: 6px; font-size: 18px; }
+#geo img { height: 22px; }
+#geo b { font-weight: 400; font-variant-numeric: tabular-nums; }
+
+main { position: relative; flex: 1; min-height: 0; }
+section { position: absolute; inset: 0; }
+#view { position: absolute; inset: 0; overflow: hidden; }
+#map { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+#map img { position: absolute; -webkit-user-drag: none; pointer-events: none; }
+#art { left: 0; top: 0; width: 100%; height: 100%; }
+#you { transition: left 60ms linear, top 60ms linear; }
+#reset { position: absolute; right: 12px; bottom: 10px; min-height: 44px; padding: 0 18px; font-size: 14px;
+  background: rgba(8, 11, 16, .88); border: 1px solid #66717f; border-radius: 22px; }
+#reset:active { background: #232b36; }
+
+.pane { display: flex; flex-direction: column; padding: 0 12px; }
+.detail { flex: 1 1 84px; min-height: 64px; overflow-y: auto; touch-action: pan-y; padding: 2px 4px 4px; }
+.detail h2 { display: flex; align-items: center; gap: 4px; margin: 0 0 4px; font-size: 18px; font-weight: 400; }
+.detail h2 img { height: 17px; }
+.detail h2 img:first-of-type { margin-left: 8px; }
+.detail h2 small { margin-left: 8px; font-size: 13px; color: #a4aebb; }
+.detail p { margin: 0; max-width: 46em; font-size: 14px; line-height: 1.4; color: #b9c2cd; white-space: pre-line; }
+#notches { flex: none; display: flex; align-items: center; gap: 3px; height: 24px; padding: 0 4px; font-size: 13px; color: #a4aebb; }
+#notches img { height: 17px; }
+#notches img.free { opacity: .28; }
+#notches span:first-child { margin-right: 6px; }
+#notches .over { margin-left: 8px; color: #d79bff; }
+
+/* The honeycomb of the game's charm screen: ten to a row, every other row half a slot in. */
+#charms { flex: none; padding-bottom: 4px; }
+#charms div { display: flex; width: calc(100% / 10.5 * 10); }
+#charms div:nth-child(even) { margin-left: calc(100% / 21); }
+#charms button { position: relative; flex: 1 1 0; height: min(50px, 12vh); display: grid; place-items: center; }
+#charms img { max-width: 92%; max-height: min(46px, 11vh); }
+#charms .none::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #2c343f; }
+#charms .on img { opacity: .38; }
+#charms .on::after { content: ""; position: absolute; bottom: 3px; width: 6px; height: 6px; border-radius: 50%; background: #eef3f8; }
+.picked { background: radial-gradient(closest-side, rgba(174, 200, 228, .42), transparent); }
+
+#items { flex: 1 1 230px; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+#items div { display: flex; flex-wrap: wrap; padding: 2px 0; }
+#items div + div { border-top: 1px solid #262e38; }
+#items button { position: relative; width: 10%; height: 43px; display: grid; place-items: center; }
+#items img { max-width: 44px; max-height: 40px; }
+#items b { position: absolute; right: 4px; bottom: 1px; font-size: 14px; font-weight: 400; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 3px #000; }
+
+#tabs { flex: none; display: flex; height: 46px; border-top: 1px solid #262e38; }
+#tabs button { flex: 1; font-size: 15px; color: #96a1af; border-top: 2px solid transparent; margin-top: -1px; }
+#tabs .on { color: #fff; border-top-color: #dfe7f0; }
+#tabs button:active { background: #171d25; }
+
+#note { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; }
+#note svg { width: 220px; fill: #aeb8c4; stroke: #aeb8c4; stroke-width: .8; }
+#note h1 { margin: 0; font-size: 24px; font-weight: 400; letter-spacing: .04em; }
+#note p { margin: 0; max-width: 30em; font-size: 15px; line-height: 1.5; color: #a4aebb; }

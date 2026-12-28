@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Hollow Knight DS</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="/droiddeck/bridge.js"></script>
+</head>
+<body>
+  <header id="hud" hidden>
+    <div id="soul"><i></i></div><div id="spare"></div>
+    <div id="masks"></div>
+    <div id="geo"><img alt=""><b></b></div>
+  </header>
+  <main>
+    <section id="map-tab">
+      <div id="view" hidden>
+        <div id="map"><img id="art" alt="" draggable="false"><img id="you" alt="" draggable="false" hidden></div>
+      </div>
+      <button id="reset" hidden>Whole area</button>
+    </section>
+    <section id="charms-tab" class="pane" hidden>
+      <div class="detail"><h2></h2><p></p></div>
+      <div id="notches"></div>
+      <div id="charms"></div>
+    </section>
+    <section id="inv-tab" class="pane" hidden>
+      <div class="detail"><h2></h2><p></p></div>
+      <div id="items"></div>
+    </section>
+    <div id="note">
+      <svg viewBox="0 0 240 24" aria-hidden="true"><path d="M0 12H92M148 12H240M92 12q14-1 20-9 1 8 8 9-7 1-8 9-6-8-20-9ZM148 12q-14-1-20-9-1 8-8 9 7 1 8 9 6-8 20-9Z"/></svg>
+      <h1 id="title"></h1>
+      <p id="text"></p>
+    </div>
+  </main>
+  <nav id="tabs" hidden>
+    <button data-tab="map">Map</button><button data-tab="charms">Charms</button><button data-tab="inv">Inventory</button>
+  </nav>
+  <script src="app.js"></script>
+</body>
+</html>

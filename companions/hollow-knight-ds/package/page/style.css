@@ -33,6 +33,7 @@ section { position: absolute; inset: 0; }
 .detail h2 img:first-of-type { margin-left: 8px; }
 .detail h2 small { margin-left: 8px; font-size: 13px; color: #a4aebb; }
 .detail p { margin: 0; max-width: 46em; font-size: 14px; line-height: 1.4; color: #b9c2cd; white-space: pre-line; }
+.detail .notes { margin-top: 6px; padding-top: 6px; border-top: 1px solid #262e38; font-style: italic; }
 #notches { flex: none; display: flex; align-items: center; gap: 3px; height: 24px; padding: 0 4px; font-size: 13px; color: #a4aebb; }
 #notches img { height: 17px; }
 #notches img.free { opacity: .28; }
@@ -50,12 +51,14 @@ section { position: absolute; inset: 0; }
 #charms .on::after { content: ""; position: absolute; bottom: 3px; width: 6px; height: 6px; border-radius: 50%; background: #eef3f8; }
 .picked { background: radial-gradient(closest-side, rgba(174, 200, 228, .42), transparent); }
 
-#items { flex: 1 1 230px; min-height: 0; overflow-y: auto; touch-action: pan-y; }
-#items div { display: flex; flex-wrap: wrap; padding: 2px 0; }
-#items div + div { border-top: 1px solid #262e38; }
-#items button { position: relative; width: 10%; height: 43px; display: grid; place-items: center; }
-#items img { max-width: 44px; max-height: 40px; }
-#items b { position: absolute; right: 4px; bottom: 1px; font-size: 14px; font-weight: 400; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 3px #000; }
+.items { flex: 1 1 230px; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+.items div { display: flex; flex-wrap: wrap; padding: 2px 0; }
+.items div + div { border-top: 1px solid #262e38; }
+.items button { position: relative; width: 10%; height: 43px; display: grid; place-items: center; }
+.items img { max-width: 44px; max-height: 40px; }
+#creatures img { filter: drop-shadow(0 0 2px rgba(200, 214, 232, .75)); }   /* many are nearly black */
+.items .short img { opacity: .7; }
+.items b { position: absolute; right: 4px; bottom: 1px; font-size: 14px; font-weight: 400; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 3px #000; }
 
 #tabs { flex: none; display: flex; height: 46px; border-top: 1px solid #262e38; }
 #tabs button { flex: 1; font-size: 15px; color: #96a1af; border-top: 2px solid transparent; margin-top: -1px; }

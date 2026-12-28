@@ -81,12 +81,13 @@ namespace HollowKnightDS
     }
 
     /// <summary>
-    /// The game's icons as PNGs, by sprite name ("hud:" + clip name for the animated HUD art). Each is drawn once, a few per
-    /// frame, and sent once per connection.
+    /// The game's icons as PNGs, by sprite name ("hud:" + clip name for the animated HUD art). Each is drawn once, at most
+    /// one per frame, and sent once per connection, slowly enough that DroidDeck never has more than a little of it waiting.
     /// </summary>
     internal sealed class Icons
     {
-        const int Size = 128, PerFrame = 2;
+        const int Size = 128;
+        const float BytesPerSecond = 700000f;
 
         readonly Studio studio;
         readonly Action<string> log;
@@ -96,6 +97,7 @@ namespace HollowKnightDS
         readonly HashSet<string> asked = new HashSet<string>();
         tk2dSpriteAnimation hud;
         int scans;
+        float resume;
 
         public Icons(Studio studio, Action<string> log) { this.studio = studio; this.log = log; }
 
@@ -117,18 +119,17 @@ namespace HollowKnightDS
 
         public void Work(Link link)
         {
-            for (int i = 0; i < PerFrame && wanted.Count > 0; i++)
+            if (wanted.Count == 0 || Time.unscaledTime < resume) return;
+            string name = wanted.Dequeue();
+            byte[] png;
+            if (!drawn.TryGetValue(name, out png))
             {
-                string name = wanted.Dequeue();
-                byte[] png;
-                if (!drawn.TryGetValue(name, out png))
-                {
-                    png = Draw(name);
-                    if (png == null) { log("no art for " + name); drawn[name] = null; continue; }
-                    drawn[name] = png;
-                }
-                if (png != null) link.SendImage("icon:" + name, 1, png);
+                drawn[name] = png = Draw(name);
+                if (png == null) log("no art for " + name);
             }
+            if (png == null) return;
+            link.SendImage("icon:" + name, 1, png);
+            resume = Time.unscaledTime + png.Length * 1.34f / BytesPerSecond;
         }
 
         byte[] Draw(string name)

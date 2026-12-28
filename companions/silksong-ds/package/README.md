@@ -2,7 +2,7 @@
 
 A bottom-screen companion for Hollow Knight: Silksong, for DroidDeck on dual-screen handhelds. Works with your own Steam copy.
 
-- **Map**: the area you are in, drawn by the game itself, with the pins and markers you own. Your position shows while the Compass is equipped, as in the game. Drag to move, pinch or double tap to zoom.
+- **Map**: the area you are in, drawn by the game itself, with the pins and markers you own. Your position shows while the Compass is equipped, as in the game. Drag to move, pinch or double tap to zoom. Zoomed in, it follows you.
 - **Health and silk**: always at the top, with your rosaries and shell shards. The silk turns white once there is enough for a silk skill.
 - **Tools**: your crest with what is in its slots, every tool you own with its uses left, and your other crests.
 - **Tasks**: what you have taken on, how far along you are, and what you finished.

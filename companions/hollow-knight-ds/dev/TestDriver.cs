@@ -140,11 +140,17 @@ public sealed class TestDriver : BaseUnityPlugin
                         for (int i = 0; i < 200; i++) me.Invoke(panes, new object[] { pd });
                         log.LogInfo("time " + m + " " + (w.Elapsed.TotalMilliseconds / 200).ToString("0.000") + " ms");
                     }
+                    var jo = panes.GetType().GetMethod("Journal", F); var ki = panes.GetType().GetMethod("Kills", F); jo.Invoke(panes, new object[] { pd, true }); var w3 = System.Diagnostics.Stopwatch.StartNew();
+                    for (int i = 0; i < 200; i++) { jo.Invoke(panes, new object[] { pd, false }); ki.Invoke(panes, new object[] { pd }); }
+                    log.LogInfo("time Journal " + (w3.Elapsed.TotalMilliseconds / 200).ToString("0.000") + " ms");
                     object icons = mb.GetType().GetField("icons", F).GetValue(mb); var draw = icons.GetType().GetMethod("Draw", F); var w2 = System.Diagnostics.Stopwatch.StartNew();
                     for (int i = 0; i < 20; i++) draw.Invoke(icons, new object[] { "charm_white_left" });
                     log.LogInfo("time icon " + (w2.Elapsed.TotalMilliseconds / 20).ToString("0.000") + " ms");
                 }
             }
+            else if (a[0] == "menu") gm.StartCoroutine(gm.ReturnToMainMenu(GameManager.ReturnToMainMenuSaveModes.DontSave));
+            else if (a[0] == "cutscene") { if (a[1] == "on") new GameObject("test cutscene").AddComponent<InGameCutsceneInfo>(); else UnityEngine.Object.Destroy(GameObject.Find("test cutscene")); }
+            else if (a[0] == "load") gm.LoadGameFromUI(1);
             else if (a[0] == "setint") pd.SetInt(a[1], int.Parse(a[2]));
             else if (a[0] == "shot") ScreenCapture.CaptureScreenshot(Path.Combine(Paths.GameRootPath, a[1]));
             else if (a[0] == "quit") Application.Quit();

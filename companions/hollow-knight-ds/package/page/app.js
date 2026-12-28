@@ -1,5 +1,6 @@
 "use strict";
-// One JSON object per line from the mod: hello, state, img (a PNG in pieces), icon, pos, hud, charms, inv.
+// One JSON object per line from the mod: hello, state, img (a PNG in pieces), icon, pos, hud, charms, inv,
+// journal (texts) and kills (its numbers, in the same order).
 const $ = (id) => document.getElementById(id);
 const view = $("view"), map = $("map"), art = $("art"), you = $("you"), reset = $("reset");
 
@@ -9,8 +10,8 @@ let cam = { x: 0, y: 0, z: 1 };            // z 1 = the whole area fits; x, y = 
 let iconShare = 0.03, pos = null;
 let greeted = false, asking = 0;           // no hello after connecting: this page was reloaded mid-link
 const parts = {}, icons = {};               // icons: name -> data URL, kept across reconnects
-let tab = "map", charms = null, inv = null;
-const picked = { charms: null, inv: null };
+let tab = "map", charms = null, inv = null, journal = null, kills = [];
+const picked = { charms: null, inv: null, journal: null };
 
 // ---- messages ----
 
@@ -46,10 +47,12 @@ const handlers = {
     next.src = url;
   },
   icon(m) { iconShare = m.w; },
-  pos(m) { pos = m.on ? m : null; place(); },
+  pos(m) { pos = m.on ? m : null; place(); chase(); },
   hud: drawHud,
   charms(m) { charms = m; drawCharms(); },
   inv(m) { inv = m; drawItems(); },
+  journal(m) { journal = m; drawJournal(); },
+  kills(m) { kills = m.n; drawJournal(); },
 };
 
 droiddeck.onMessage((line) => {
@@ -74,6 +77,7 @@ function show() {
   $("map-tab").hidden = !playing || tab !== "map";
   $("charms-tab").hidden = !playing || tab !== "charms";
   $("inv-tab").hidden = !playing || tab !== "inv";
+  $("journal-tab").hidden = !playing || tab !== "journal";
   for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.tab === tab);
   view.hidden = !mapped;
   $("note").hidden = playing && (tab !== "map" || mapped);
@@ -92,6 +96,7 @@ $("tabs").addEventListener("click", (e) => {
   droiddeck.haptic(10);
   tab = to;
   show();
+  if (tab === "journal") drawJournal();
 });
 
 function icon(name) {
@@ -115,9 +120,14 @@ function drawHud(m) {
   const coin = $("geo").firstChild;
   if (coin.dataset.icon !== geo) coin.replaceWith(icon(geo));
   $("geo").lastChild.textContent = m.geo;
+  const book = $("tabs").querySelector("[data-tab=journal]");
+  if (book.hidden === m.journal) {
+    book.hidden = !m.journal;
+    if (!m.journal && tab === "journal") { tab = "map"; show(); }
+  }
 }
 
-// ---- charms and inventory: tap one to read about it ----
+// ---- charms, inventory and journal: tap one to read about it ----
 
 function detail(pane, thing, hint) {
   const box = $(pane + "-tab").querySelector(".detail"), h = box.querySelector("h2");
@@ -125,9 +135,12 @@ function detail(pane, thing, hint) {
   if (box.dataset.now === key) return;
   box.dataset.now = key;
   h.textContent = thing ? thing.name : "";
+  box.querySelectorAll(".notes").forEach((p) => p.remove());
   if (thing && thing.cost !== undefined) for (let i = 0; i < thing.cost; i++) h.append(icon(charms.pip));
   if (thing && thing.on) h.append(Object.assign(document.createElement("small"), { textContent: "Equipped" }));
+  if (thing && thing.left !== undefined) h.append(Object.assign(document.createElement("small"), { textContent: thing.left + " more for the Hunter's notes" }));
   box.querySelector("p").textContent = thing ? thing.desc : hint;
+  if (thing && thing.notes) box.append(Object.assign(document.createElement("p"), { className: "notes", textContent: thing.notes }));
   box.scrollTop = 0;
 }
 
@@ -137,6 +150,7 @@ function slot(pane, thing, redraw) {
   if (thing.icon) b.append(icon(thing.icon)); else b.className = "none";
   if (thing.id === picked[pane]) b.classList.add("picked");
   if (thing.on) b.classList.add("on");
+  if (thing.left) b.classList.add("short");
   if (thing.n !== undefined) b.append(Object.assign(document.createElement("b"), { textContent: thing.n }));
   if (thing.icon) b.addEventListener("click", () => { droiddeck.haptic(10); picked[pane] = thing.id; redraw(); });
   return b;
@@ -173,6 +187,16 @@ function drawItems() {
   detail("inv", inv.groups.flat().find((t) => t.id === picked.inv), "Tap an item to read about it.");
 }
 
+function drawJournal() {   // up to 170 pictures, so only while it is on screen
+  if (!journal || $("journal-tab").hidden) return;
+  const box = $("creatures"), top = box.scrollTop;
+  const all = journal.list.map((t, i) => kills[i] > 0 ? { ...t, left: kills[i] } : t), row = document.createElement("div");
+  row.append(...all.map((t) => slot("journal", t, drawJournal)));
+  box.replaceChildren(row);
+  box.scrollTop = top;
+  detail("journal", all.find((t) => t.id === picked.journal), all.length ? "Tap a creature to read about it." : "Your journal is still empty.");
+}
+
 // ---- the map ----
 
 function fit() { return Math.min(view.clientWidth / size.w, view.clientHeight / size.h); }
@@ -200,6 +224,26 @@ function place() {
 
 function whole() { cam = { x: 0.5, y: 0.5, z: 1 }; }
 
+// Zoomed in, the map moves along when the player nears an edge, but not for a while after it was touched.
+const HANDS_OFF = 4000;
+let touched = -HANDS_OFF, chasing = 0;
+
+function follow() {
+  chasing = 0;
+  if (!pos || cam.z <= 1.01 || view.hidden || $("map-tab").hidden || fingers.size || !size.w) return;
+  const wait = touched + HANDS_OFF - performance.now();
+  if (wait > 0) { chasing = setTimeout(follow, wait); return; }
+  const s = fit() * cam.z, w = size.w * s, h = size.h * s, was = [cam.x, cam.y];
+  const past = (d, room) => Math.sign(d) * Math.max(0, Math.abs(d) - room);   // how far outside the middle of the screen
+  cam.x += past((pos.x - cam.x) * w, view.clientWidth * 0.22) / w * 0.12;
+  cam.y += past((pos.y - cam.y) * h, view.clientHeight * 0.22) / h * 0.12;
+  layout();
+  if (Math.abs(cam.x - was[0]) * w > 0.2 || Math.abs(cam.y - was[1]) * h > 0.2) chase();
+}
+
+function chase() { if (!chasing) chasing = setTimeout(follow, 16); }
+function touch() { touched = performance.now(); clearTimeout(chasing); chasing = 0; chase(); }
+
 // ---- touch: drag, pinch, double tap ----
 
 const fingers = new Map();
@@ -218,6 +262,7 @@ function zoomAt(px, py, z) {
 view.addEventListener("pointerdown", (e) => {
   view.setPointerCapture(e.pointerId);
   if (!fingers.size) moved = 0;
+  touch();
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 });
 view.addEventListener("pointermove", (e) => {
@@ -237,6 +282,7 @@ view.addEventListener("pointermove", (e) => {
   layout();
 });
 function lift(e) {
+  touch();
   if (!fingers.delete(e.pointerId) || fingers.size || e.type !== "pointerup") return;
   if (moved > 12) { lastTap = 0; return; }
   const now = performance.now();
@@ -248,7 +294,7 @@ function lift(e) {
 }
 view.addEventListener("pointerup", lift);
 view.addEventListener("pointercancel", lift);
-view.addEventListener("wheel", (e) => { zoomAt(...at(e.clientX, e.clientY), cam.z * Math.exp(-e.deltaY / 500)); layout(); }, { passive: true });
+view.addEventListener("wheel", (e) => { zoomAt(...at(e.clientX, e.clientY), cam.z * Math.exp(-e.deltaY / 500)); layout(); touch(); }, { passive: true });
 reset.addEventListener("click", () => { droiddeck.haptic(10); whole(); layout(); });
 addEventListener("resize", layout);
 show();

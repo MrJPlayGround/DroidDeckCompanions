@@ -4,8 +4,8 @@ Second-screen companions for PC games in [DroidDeck](https://github.com/Droid-De
 
 | | Companion | Game | Download |
 | --- | --- | --- | --- |
-| <img src="docs/screenshots/hollow-knight-ds/charms.jpg" width="360"> | **[Hollow Knight - Companion](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/hollow-knight-companion-v0.2.1)**<br>Live map, charms and inventory, with masks, soul and geo always in view. | Hollow Knight on Steam, 1.5.12620 | **[0.2.1](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/download/hollow-knight-companion-v0.2.1/hollow-knight-companion-0.2.1.ddcompanion)** |
-| <img src="docs/screenshots/silksong-ds/tools.jpg" width="360"> | **[Hollow Knight: Silksong - Companion](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/silksong-companion-v0.2.1)**<br>Live map, tools and crests, tasks, inventory and journal, with health, silk and rosaries always in view. | Hollow Knight: Silksong on Steam, 1.1.33502 | **[0.2.1](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/download/silksong-companion-v0.2.1/silksong-companion-0.2.1.ddcompanion)** |
+| <img src="docs/screenshots/hollow-knight-ds/charms.jpg" width="360"> | **[Hollow Knight - Companion](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/hollow-knight-companion-v0.3.0)**<br>Live map, charms, inventory and Hunter's Journal, with masks, soul and geo always in view. | Hollow Knight on Steam, 1.5.12620 | **[0.3.0](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/download/hollow-knight-companion-v0.3.0/hollow-knight-companion-0.3.0.ddcompanion)** |
+| <img src="docs/screenshots/silksong-ds/tools.jpg" width="360"> | **[Hollow Knight: Silksong - Companion](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/tag/silksong-companion-v0.3.0)**<br>Live map, tools and crests, tasks, inventory and journal, with health, silk and rosaries always in view. | Hollow Knight: Silksong on Steam, 1.1.33502 | **[0.3.0](https://github.com/MrJPlayGround/DroidDeckCompanions/releases/download/silksong-companion-v0.3.0/silksong-companion-0.3.0.ddcompanion)** |
 
 ## Install
 
@@ -19,9 +19,9 @@ Something wrong? [Open an issue](https://github.com/MrJPlayGround/DroidDeckCompa
 
 **Hollow Knight**
 
-| Map | Charms | Inventory |
-| --- | --- | --- |
-| ![The live map on an AYN Thor](docs/screenshots/hollow-knight-ds/map.png) | ![The charms tab](docs/screenshots/hollow-knight-ds/charms.jpg) | ![The inventory tab](docs/screenshots/hollow-knight-ds/inventory.jpg) |
+| Map | Charms | Inventory | Journal |
+| --- | --- | --- | --- |
+| ![The live map on an AYN Thor](docs/screenshots/hollow-knight-ds/map.png) | ![The charms tab](docs/screenshots/hollow-knight-ds/charms.jpg) | ![The inventory tab](docs/screenshots/hollow-knight-ds/inventory.jpg) | ![The journal tab](docs/screenshots/hollow-knight-ds/journal.jpg) |
 
 **Hollow Knight: Silksong** (tools, tasks and inventory show an early-game sample, to avoid spoilers)
 

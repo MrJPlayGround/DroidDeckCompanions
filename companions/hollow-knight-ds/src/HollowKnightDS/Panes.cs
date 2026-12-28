@@ -1,4 +1,4 @@
-// What the HUD, Charms and Inventory show, as JSON lines. Only reads PlayerData.
+// What the HUD, Charms, Inventory and Journal show, as JSON lines. Only reads PlayerData.
 // The equipment order and gates follow HK: Dual Souls by igawa6 (MIT), Assets/HKDualScreen.Bottom.Inventory.cs
 using System.Collections.Generic;
 using System.Text;
@@ -20,7 +20,7 @@ namespace HollowKnightDS
         {
             return "{\"t\":\"hud\",\"hp\":" + pd.health + ",\"max\":" + pd.maxHealth + ",\"blue\":" + pd.healthBlue +
                 ",\"joni\":" + Bool(pd.equippedCharm_27) + ",\"soul\":" + pd.MPCharge + ",\"soulMax\":" + pd.maxMP +
-                ",\"spare\":" + pd.MPReserve + ",\"spareMax\":" + pd.MPReserveMax + ",\"geo\":" + pd.geo +
+                ",\"spare\":" + pd.MPReserve + ",\"spareMax\":" + pd.MPReserveMax + ",\"geo\":" + pd.geo + ",\"journal\":" + Bool(pd.hasJournal) +
                 ",\"art\":[" + Link.Quote(icons.Want("hud:Health Idle")) + "," + Link.Quote(icons.Want("hud:Health Empty")) + "," +
                 Link.Quote(icons.Want("hud:Blue Idle")) + "," + Link.Quote(icons.Want("hud:Coin Idle")) + "]}";
         }
@@ -179,9 +179,74 @@ namespace HollowKnightDS
             items.Append('}');
         }
 
+        // ---- Hunter's Journal ----
+
+        JournalList journal;
+        float nextLook;
+        int journalNow;
+        readonly List<Creature> all = new List<Creature>(), met = new List<Creature>(), page = new List<Creature>();
+
+        // The save's fields, looked up once: asking PlayerData by name for every creature takes milliseconds.
+        sealed class Creature
+        {
+            public JournalEntryStats Entry;
+            public System.Reflection.FieldInfo Met, Kills;
+            public int Left(PlayerData pd) { return Kills == null ? 0 : Mathf.Max(0, (int)Kills.GetValue(pd)); }
+        }
+
+        /// <summary>The texts, only when a creature was added or finished; null when nothing changed. Like the game's own list,
+        /// it leaves out what the player has not met.</summary>
+        public string Journal(PlayerData pd, bool again)
+        {
+            if (journal == null)
+            {
+                if (Time.unscaledTime < nextLook) return null;
+                nextLook = Time.unscaledTime + 5f;
+                foreach (var j in Resources.FindObjectsOfTypeAll<JournalList>()) if (j.list != null && j.list.Length > 0 && j.gameObject.scene.IsValid()) { journal = j; break; }
+                if (journal == null) return null;
+                all.Clear();
+                foreach (var o in journal.list)
+                {
+                    var e = o != null ? o.GetComponent<JournalEntryStats>() : null;
+                    if (e == null) continue;
+                    all.Add(new Creature { Entry = e, Met = typeof(PlayerData).GetField("killed" + e.playerDataName), Kills = typeof(PlayerData).GetField("kills" + e.playerDataName) });
+                }
+            }
+            met.Clear();
+            int now = (int)TeamCherry.Localization.Language.CurrentLanguage();
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (!pd.fillJournal && (all[i].Met == null || !(bool)all[i].Met.GetValue(pd))) continue;
+                met.Add(all[i]);
+                now = unchecked(now * 31 + i * 2 + (all[i].Left(pd) == 0 ? 1 : 0));
+            }
+            if (!again && now == journalNow) return null;
+            journalNow = now;
+            page.Clear(); page.AddRange(met);
+            var b = new StringBuilder("{\"t\":\"journal\",\"list\":[");
+            for (int i = 0; i < page.Count; i++)
+            {
+                var e = page[i].Entry;
+                if (i > 0) b.Append(',');
+                b.Append("{\"id\":").Append(Link.Quote(e.convoName)).Append(",\"icon\":").Append(Link.Quote(icons.Want(e.sprite)))
+                    .Append(",\"name\":").Append(Link.Quote(Text("NAME_" + e.convoName, ""))).Append(",\"desc\":").Append(Link.Quote(Text("DESC_" + e.convoName, "")));
+                if (page[i].Left(pd) == 0) b.Append(",\"notes\":").Append(Link.Quote(Text("NOTE_" + e.convoName, "")));   // locked until then in the game too
+                b.Append('}');
+            }
+            return b.Append("]}").ToString();
+        }
+
+        /// <summary>How many of each are left to beat for the Hunter's notes, in the order of the journal.</summary>
+        public string Kills(PlayerData pd)
+        {
+            var b = new StringBuilder("{\"t\":\"kills\",\"n\":[");
+            for (int i = 0; i < page.Count; i++) { if (i > 0) b.Append(','); b.Append(page[i].Left(pd)); }
+            return b.Append("]}").ToString();
+        }
+
         // ---- text ----
 
-        static readonly string[] Sheets = { "UI", "CP3" };
+        static readonly string[] Sheets = { "UI", "CP3", "Journal" };
 
         // In the player's language, with the game's line breaks.
         static string Text(string key, string fallback)
@@ -190,7 +255,7 @@ namespace HollowKnightDS
                 foreach (string sheet in Sheets)
                     if (TeamCherry.Localization.Language.Has(k, sheet))
                     {
-                        string s = TeamCherry.Localization.Language.Get(k, sheet).Replace("<br>", "\n");
+                        string s = TeamCherry.Localization.Language.Get(k, sheet).Replace("<br>", "\n").Replace("<page>", "\n");
                         return System.Text.RegularExpressions.Regex.Replace(s, "<[^>]*>", "").Trim();
                     }
             return "";

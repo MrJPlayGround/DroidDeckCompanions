@@ -47,7 +47,7 @@ const handlers = {
     next.src = url;
   },
   icon(m) { iconShare = m.w; },
-  pos(m) { pos = m.on ? m : null; place(); },
+  pos(m) { pos = m.on ? m : null; place(); chase(); },
   hud: drawHud,
   tools(m) { data.tools = m; fresh("tools"); },
   tasks(m) { data.tasks = m; fresh("tasks"); },
@@ -263,6 +263,26 @@ function place() {
 
 function whole() { cam = { x: 0.5, y: 0.5, z: 1 }; }
 
+// Zoomed in, the map moves along when the player nears an edge, but not for a while after it was touched.
+const HANDS_OFF = 4000;
+let touched = -HANDS_OFF, chasing = 0;
+
+function follow() {
+  chasing = 0;
+  if (!pos || cam.z <= 1.01 || view.hidden || $("map-tab").hidden || fingers.size || !size.w) return;
+  const wait = touched + HANDS_OFF - performance.now();
+  if (wait > 0) { chasing = setTimeout(follow, wait); return; }
+  const s = fit() * cam.z, w = size.w * s, h = size.h * s, was = [cam.x, cam.y];
+  const past = (d, room) => Math.sign(d) * Math.max(0, Math.abs(d) - room);   // how far outside the middle of the screen
+  cam.x += past((pos.x - cam.x) * w, view.clientWidth * 0.22) / w * 0.12;
+  cam.y += past((pos.y - cam.y) * h, view.clientHeight * 0.22) / h * 0.12;
+  layout();
+  if (Math.abs(cam.x - was[0]) * w > 0.2 || Math.abs(cam.y - was[1]) * h > 0.2) chase();
+}
+
+function chase() { if (!chasing) chasing = setTimeout(follow, 16); }
+function touch() { touched = performance.now(); clearTimeout(chasing); chasing = 0; chase(); }
+
 // ---- touch: drag, pinch, double tap ----
 
 const fingers = new Map();
@@ -281,6 +301,7 @@ function zoomAt(px, py, z) {
 view.addEventListener("pointerdown", (e) => {
   view.setPointerCapture(e.pointerId);
   if (!fingers.size) moved = 0;
+  touch();
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 });
 view.addEventListener("pointermove", (e) => {
@@ -300,6 +321,7 @@ view.addEventListener("pointermove", (e) => {
   layout();
 });
 function lift(e) {
+  touch();
   if (!fingers.delete(e.pointerId) || fingers.size || e.type !== "pointerup") return;
   if (moved > 12) { lastTap = 0; return; }
   const now = performance.now();
@@ -311,7 +333,7 @@ function lift(e) {
 }
 view.addEventListener("pointerup", lift);
 view.addEventListener("pointercancel", lift);
-view.addEventListener("wheel", (e) => { zoomAt(...at(e.clientX, e.clientY), cam.z * Math.exp(-e.deltaY / 500)); layout(); }, { passive: true });
+view.addEventListener("wheel", (e) => { zoomAt(...at(e.clientX, e.clientY), cam.z * Math.exp(-e.deltaY / 500)); layout(); touch(); }, { passive: true });
 reset.addEventListener("click", () => { droiddeck.haptic(10); whole(); layout(); });
 addEventListener("resize", () => { layout(); if (tab !== "map") draw(); });
 show();

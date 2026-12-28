@@ -10,11 +10,11 @@ To just download and install them, see the [front page](../README.md).
 
 You need Windows, Git Bash and Node.
 
-1. Turn off Steam Cloud for the game: Steam syncs your real saves when a copy runs too.
-2. Make a separate copy of the game with BepInEx, and point `HKDS_TEST_COPY` or `SKDS_TEST_COPY` at it.
+1. Make a separate copy of the game with BepInEx, and point `HKDS_TEST_COPY` or `SKDS_TEST_COPY` at it.
    - Hollow Knight: `companions/hollow-knight-ds/dev/new-test-copy.ps1` does it all.
    - Silksong: copy the game folder, add BepInEx, then run `companions/silksong-ds/dev/isolate-test-copy.ps1` on the copy.
-3. Run `companions/<id>/build.ps1`, then `bash tools/pack.sh <id>`. The package lands in `dist/`.
+   - Both leave Steam out of the copy, so your cloud saves are never touched.
+2. Run `companions/<id>/build.ps1`, then `bash tools/pack.sh <id>`. The package lands in `dist/`.
 
 ## Release
 

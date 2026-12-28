@@ -27,7 +27,11 @@
     </section>
     <section id="inv-tab" class="pane" hidden>
       <div class="detail"><h2></h2><p></p></div>
-      <div id="items"></div>
+      <div id="items" class="items"></div>
+    </section>
+    <section id="journal-tab" class="pane" hidden>
+      <div class="detail"><h2></h2><p></p></div>
+      <div id="creatures" class="items"></div>
     </section>
     <div id="note">
       <svg viewBox="0 0 240 24" aria-hidden="true"><path d="M0 12H92M148 12H240M92 12q14-1 20-9 1 8 8 9-7 1-8 9-6-8-20-9ZM148 12q-14-1-20-9-1 8-8 9 7 1 8 9 6-8 20-9Z"/></svg>
@@ -36,7 +40,7 @@
     </div>
   </main>
   <nav id="tabs" hidden>
-    <button data-tab="map">Map</button><button data-tab="charms">Charms</button><button data-tab="inv">Inventory</button>
+    <button data-tab="map">Map</button><button data-tab="charms">Charms</button><button data-tab="inv">Inventory</button><button data-tab="journal" hidden>Journal</button>
   </nav>
   <script src="app.js"></script>
 </body>

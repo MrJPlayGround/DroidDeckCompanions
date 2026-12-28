@@ -108,6 +108,7 @@ public sealed class TestDriver : BaseUnityPlugin
                 foreach (var g in gm.gameMap.GetComponentsInChildren<GameMapScene>(true)) { pd.scenesVisited.Add(g.name); pd.scenesMapped.Add(g.name); }
                 foreach (var fl in typeof(PlayerData).GetFields()) if (fl.FieldType == typeof(bool) && ((fl.Name.StartsWith("Has") && fl.Name.EndsWith("Map")) || fl.Name.StartsWith("hasPin") || fl.Name == "hasQuill" || fl.Name.StartsWith("visited"))) fl.SetValue(pd, true);
             }
+            else if (a[0] == "cutscene") { if (a[1] == "on") new GameObject("test cutscene").AddComponent<InGameCutsceneInfo>(); else UnityEngine.Object.Destroy(GameObject.Find("test cutscene")); }
             else if (a[0] == "menu") { gm.ReturnToMainMenuNoSave(); loaded = true; }
             else if (a[0] == "load") gm.LoadGameFromUI(1);
             else if (a[0] == "time")

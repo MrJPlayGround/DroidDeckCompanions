@@ -7,10 +7,10 @@ using UnityEngine;
 
 namespace SilksongDS
 {
-    [BepInPlugin("silksong-ds", "Silksong DS", Version)]
+    [BepInPlugin("silksong-ds", "Hollow Knight: Silksong - Companion", Version)]
     public sealed class Plugin : BaseUnityPlugin
     {
-        public const string Version = "0.2.0";
+        public const string Version = "0.3.0";
         internal static ManualLogSource Log;
 
         void Awake()
@@ -49,7 +49,8 @@ namespace SilksongDS
         float nextCheck, nextCompass, retryAt, nextHud, nextPane, paneRetry;
         int turn;
         bool journalAgain;
-        volatile int encoded;      // the newest revision whose image has gone out
+        int encoded;               // the newest revision whose image has gone out
+        readonly object sending = new object();
 
         internal void Begin(Link l) { link = l; }
 
@@ -86,7 +87,8 @@ namespace SilksongDS
             var gm = GameManager.SilentInstance;
             if (gm == null || !PlayerData.HasInstance || HeroController.SilentInstance == null || !gm.IsGameplayScene() || gm.gameMap == null)
             {
-                if (gm != null && gm.IsInSceneTransition) return;   // between rooms: leave the page as it is
+                // Between rooms, while travelling and in cutscenes: leave the page as it is.
+                if (gm != null && (gm.IsInSceneTransition || sentState != null && !gm.IsMenuScene())) return;
                 view.Drop();
                 haveStamp = havePicture = false; renderAt = 0;
                 State("menu", "");
@@ -205,13 +207,16 @@ namespace SilksongDS
                 try
                 {
                     byte[] png = ImageConversion.EncodeArrayToPNG(raw, format, (uint)w, (uint)h);
-                    if (rev < encoded) return;   // a newer map is already out
-                    encoded = rev;
-                    link.SendImage("map", rev, png);
-                    if (icon != null)
+                    lock (sending)   // two maps in a row must not mix their pieces
                     {
-                        link.Send("{\"t\":\"icon\",\"w\":" + Link.Num(iconWidth) + "}");
-                        link.SendImage("compass", rev, icon);
+                        if (rev < encoded) return;   // a newer map is already out
+                        encoded = rev;
+                        link.SendImage("map", rev, png);
+                        if (icon != null)
+                        {
+                            link.Send("{\"t\":\"icon\",\"w\":" + Link.Num(iconWidth) + "}");
+                            link.SendImage("compass", rev, icon);
+                        }
                     }
                     Plugin.Log.LogInfo("map " + at + " " + w + "x" + h + ", " + png.Length / 1024 + " KB, " + main + " ms in the game, " + clock.ElapsedMilliseconds + " ms in all");
                 }

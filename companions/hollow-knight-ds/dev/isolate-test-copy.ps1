@@ -23,6 +23,7 @@ $m.Write($dll)
 $left = 0
 $chk = [Mono.Cecil.ModuleDefinition]::ReadModule($dll, $rp)
 foreach ($t in $chk.GetTypes()) { foreach ($me in $t.Methods) { if ($me.HasBody) { foreach ($i in $me.Body.Instructions) { if ("$($i.Operand)" -match '::get_persistentDataPath') { $left++ } } } } }
-# Steam's documented way to start a build outside the Steam client
-[IO.File]::WriteAllText("$Game\steam_appid.txt", '367520')
+# Without this file the game runs without Steam, so Steam Cloud never sees the copy.
+Get-ChildItem "$Game\hollow_knight_Data\Plugins" -Recurse -Filter steam_api64.dll | Remove-Item
+if (Test-Path "$Game\steam_appid.txt") { Remove-Item "$Game\steam_appid.txt" }
 "redirected $n save path calls, $left left; saves in $saves"

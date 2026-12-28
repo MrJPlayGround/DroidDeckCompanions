@@ -6,10 +6,10 @@ using UnityEngine;
 
 namespace HollowKnightDS
 {
-    [BepInPlugin("hollow-knight-ds", "Hollow Knight DS", Version)]
+    [BepInPlugin("hollow-knight-ds", "Hollow Knight - Companion", Version)]
     public sealed class Plugin : BaseUnityPlugin
     {
-        public const string Version = "0.2.0";
+        public const string Version = "0.3.0";
         internal static ManualLogSource Log;
 
         void Awake()
@@ -41,15 +41,17 @@ namespace HollowKnightDS
         MapView view;
         Icons icons;
         Panes panes;
-        string sentHud, sentCharms, sentInventory;
+        string sentHud, sentCharms, sentInventory, sentKills;
         float nextHud, nextPane;
-        bool charmsNext;
+        int turn;
+        bool journalAgain;
         int session, revision, stamp, renderAt;
         bool haveStamp;
         string sentState;
         float nextCheck, nextCompass, retryAt;
         string sentCompass;
-        volatile int encoded;      // the newest revision whose image has gone out
+        int encoded;               // the newest revision whose image has gone out
+        readonly object sending = new object();
 
         internal void Begin(Link l) { link = l; }
 
@@ -59,7 +61,7 @@ namespace HollowKnightDS
             if (session != link.Session)
             {
                 session = link.Session;
-                sentState = sentCompass = sentHud = sentCharms = sentInventory = null; haveStamp = false;
+                sentState = sentCompass = sentHud = sentCharms = sentInventory = sentKills = null; journalAgain = true; haveStamp = false;
                 if (studio == null)
                 {
                     Action<string> log = delegate(string s) { Plugin.Log.LogInfo(s); };
@@ -84,7 +86,10 @@ namespace HollowKnightDS
             var pd = PlayerData.instance;
             if (gm == null || pd == null || HeroController.instance == null || !gm.IsGameplayScene() || gm.sm == null)
             {
-                if (gm != null && gm.IsInSceneTransition) return;   // between rooms: leave the page as it is
+                // Between rooms, on a stag and in cutscenes: leave the page as it is.
+                if (gm != null && (gm.IsInSceneTransition || sentState != null && !gm.IsMenuScene())) return;
+                view.Drop();
+                haveStamp = false; renderAt = 0;   // the same save may be loaded again: draw its map again then
                 State("menu", "");
                 return;
             }
@@ -126,7 +131,7 @@ namespace HollowKnightDS
             }
         }
 
-        // The HUD ten times a second; charms and inventory take turns, so each is looked at once a second.
+        // The HUD ten times a second; the tabs take turns, so each is looked at about once a second.
         void PaneTick(PlayerData pd)
         {
             icons.Work(link);
@@ -135,12 +140,16 @@ namespace HollowKnightDS
                 nextHud = Time.unscaledTime + 0.1f;
                 Changed(panes.Hud(pd), ref sentHud);
             }
-            if (Time.unscaledTime >= nextPane)
+            if (Time.unscaledTime < nextPane) return;
+            nextPane = Time.unscaledTime + 0.33f;
+            turn = (turn + 1) % 3;
+            if (turn == 0) Changed(panes.Charms(pd), ref sentCharms);
+            else if (turn == 1) Changed(panes.Inventory(pd), ref sentInventory);
+            else if (pd.hasJournal)
             {
-                nextPane = Time.unscaledTime + 0.5f;
-                charmsNext = !charmsNext;
-                if (charmsNext) Changed(panes.Charms(pd), ref sentCharms);
-                else Changed(panes.Inventory(pd), ref sentInventory);
+                string texts = panes.Journal(pd, journalAgain);
+                if (texts != null) { journalAgain = false; sentKills = null; link.Send(texts); }
+                Changed(panes.Kills(pd), ref sentKills);
             }
         }
 
@@ -172,13 +181,16 @@ namespace HollowKnightDS
                 try
                 {
                     byte[] png = ImageConversion.EncodeArrayToPNG(raw, format, (uint)w, (uint)h);
-                    if (rev < encoded) return;   // a newer map is already out
-                    encoded = rev;
-                    link.SendImage("map", rev, png);
-                    if (icon != null)
+                    lock (sending)   // two maps in a row must not mix their pieces
                     {
-                        link.Send("{\"t\":\"icon\",\"w\":" + Link.Num(iconWidth) + "}");
-                        link.SendImage("compass", rev, icon);
+                        if (rev < encoded) return;   // a newer map is already out
+                        encoded = rev;
+                        link.SendImage("map", rev, png);
+                        if (icon != null)
+                        {
+                            link.Send("{\"t\":\"icon\",\"w\":" + Link.Num(iconWidth) + "}");
+                            link.SendImage("compass", rev, icon);
+                        }
                     }
                     Plugin.Log.LogInfo("map " + zone + " " + w + "x" + h + ", " + png.Length / 1024 + " KB, " + main + " ms in the game, " + clock.ElapsedMilliseconds + " ms in all");
                 }
